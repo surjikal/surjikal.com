@@ -21,6 +21,8 @@
 
 html {
   text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 html,
@@ -97,11 +99,17 @@ select {
 }
 
 .page {
+  --page-padding-block: clamp(24px, 5vw, 64px);
+  --page-padding-inline: clamp(20px, 6vw, 64px);
+
   position: relative;
   z-index: 1;
   width: 100%;
   min-height: 100dvh;
-  padding: clamp(24px, 5vw, 64px) clamp(20px, 6vw, 64px);
+  padding: max(var(--page-padding-block), env(safe-area-inset-top))
+    max(var(--page-padding-inline), env(safe-area-inset-right))
+    max(var(--page-padding-block), env(safe-area-inset-bottom))
+    max(var(--page-padding-inline), env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -213,7 +221,18 @@ select {
 
 @media (width <= 480px) {
   .page {
-    padding: 24px 12px;
+    --page-padding-inline: 12px;
+  }
+}
+
+@media (orientation: landscape) and (height <= 480px) {
+  .page {
+    --page-padding-block: 12px;
+  }
+
+  .hero {
+    max-width: 220dvh;
+    gap: 18px;
   }
 }
 
