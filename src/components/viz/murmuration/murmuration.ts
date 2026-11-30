@@ -196,7 +196,7 @@ export function mountMurmuration(
 
   const schedule = (): void => {
     if (disposed) return
-    const requestIdle = win.requestIdleCallback as typeof win.requestIdleCallback | undefined
+    const requestIdle: typeof win.requestIdleCallback | undefined = win.requestIdleCallback
     if (requestIdle === undefined) {
       timeoutHandle = win.setTimeout(start, IDLE_FALLBACK_MS)
     } else {

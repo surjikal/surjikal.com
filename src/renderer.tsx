@@ -1,5 +1,6 @@
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { Link, Script, ViteClient } from 'vite-ssr-components/hono'
+
 import { buildJsonLd, DocumentMeta } from './seo'
 import { SITE } from './site'
 

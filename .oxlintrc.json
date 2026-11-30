@@ -11,7 +11,8 @@
     "pedantic": "error"
   },
   "rules": {
-    "typescript/prefer-readonly-parameter-types": "off"
+    "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }]
   },
   "ignorePatterns": ["dist", ".wrangler", ".agents", "worker-configuration.d.ts"]
 }
