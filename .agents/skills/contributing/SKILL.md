@@ -8,7 +8,7 @@ description: Use when creating branches, managing worktrees, writing commits, op
 ## Branching, Worktrees, & Deployment Workflow
 
 - **Never push or trigger builds directly on `main` for unverified changes.**
-- **Branch naming:** Always use `<prefix>/<what>` in kebab-case, where `<prefix>` matches the allowed commit types (`feat`, `fix`, `docs`, `chore`, `ci`, `refactor`, `style`, `perf`, `test`, `build`, `revert`) — e.g., `feat/update-design`, `fix/nav-overflow`.
+- **Branch naming:** Always create branches using `<prefix>/<branch_name>` (e.g., `feat/update-design`, `fix/nav-overflow`, `nick/experiment`), where `<prefix>` can be whatever descriptive prefix fits.
 - Always work on a branch (or worktree), push it, and open a Pull Request.
 - Verify both GitHub Actions CI (`npm run lint`, `npm run typecheck`, `npm run build`) and the Cloudflare Workers Preview deployment before merging to `main`.
 - Merging to `main` triggers Cloudflare Workers Builds to deploy `surj-homepage` to `surjikal.com`.
