@@ -1,6 +1,6 @@
 import { Fragment } from 'hono/jsx'
 import { MUSIC_LINKS, SITE } from '../site'
-import { Murmuration } from './viz/murmuration'
+import { Murmuration } from '../components/viz/murmuration'
 
 export function HomePage() {
   return (
