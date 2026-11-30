@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
 
-const BG_VIZ_ID = 'bg-viz'
 const IDLE_TIMEOUT_MS = 2000
 const IDLE_FALLBACK_MS = 200
 
@@ -58,27 +57,29 @@ export function mountBgViz(
   start: (context: BgVizMountContext) => () => void,
   hot?: HotContext,
 ): () => void {
-  const canvas = document.querySelector(`#${BG_VIZ_ID}`)
-  if (!(canvas instanceof HTMLCanvasElement)) {
-    console.error(`Background viz canvas not found: #${BG_VIZ_ID}`)
-    return () => {}
-  }
-
-  const doc = canvas.ownerDocument
+  const doc = document
   const win = doc.defaultView
   if (win === null) return () => {}
 
-  const color = win.getComputedStyle(canvas).color
-  const markReady = createReadyMarker(canvas)
+  let canvas: HTMLCanvasElement | undefined
   let stop: (() => void) | undefined
 
   const cancelSchedule = scheduleAfterLoad(win, doc, () => {
-    stop = start({ canvas, doc, win, color, markReady })
+    const element = doc.createElement('canvas')
+    element.dataset['bgViz'] = ''
+    element.setAttribute('aria-hidden', 'true')
+    doc.body.insertBefore(element, doc.body.firstChild)
+    canvas = element
+
+    const color = win.getComputedStyle(element).color
+    const markReady = createReadyMarker(element)
+    stop = start({ canvas: element, doc, win, color, markReady })
   })
 
   const dispose = (): void => {
     cancelSchedule()
     stop?.()
+    canvas?.remove()
   }
 
   hot?.dispose(dispose)
