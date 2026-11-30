@@ -154,7 +154,7 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
 ]
 
 export interface ResolutionPreset {
-  readonly id: 'coarse' | 'medium' | 'fine' | 'ultra'
+  readonly id: '5xl' | '4xl' | '3xl' | '2xl' | 'xl' | 'coarse' | 'medium' | 'fine' | 'ultra'
   readonly label: string
   readonly cellSize: number
   readonly dotSize: number
@@ -163,6 +163,11 @@ export interface ResolutionPreset {
 export type ResolutionPresetId = ResolutionPreset['id']
 
 export const RESOLUTION_PRESETS: readonly ResolutionPreset[] = [
+  { id: '5xl', label: 'Res · 5XL', cellSize: 128, dotSize: 16 },
+  { id: '4xl', label: 'Res · 4XL', cellSize: 96, dotSize: 12 },
+  { id: '3xl', label: 'Res · 3XL', cellSize: 64, dotSize: 8 },
+  { id: '2xl', label: 'Res · 2XL', cellSize: 48, dotSize: 6 },
+  { id: 'xl', label: 'Res · XL', cellSize: 32, dotSize: 4 },
   { id: 'coarse', label: 'Res · Coarse', cellSize: 24, dotSize: 3 },
   { id: 'medium', label: 'Res · Med', cellSize: 16, dotSize: 2 },
   { id: 'fine', label: 'Res · Fine', cellSize: 10, dotSize: 1.5 },
