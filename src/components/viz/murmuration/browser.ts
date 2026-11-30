@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 
-import { mountBgViz } from '../bg-viz'
+import { mountBgViz } from '../viz'
 import { mountMurmuration } from './murmuration'
 
 mountBgViz(mountMurmuration, import.meta.hot)

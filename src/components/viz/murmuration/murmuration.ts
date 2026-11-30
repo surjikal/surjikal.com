@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 
-import type { BgVizMountContext } from '../bg-viz'
+import type { BgVizMountContext } from '../viz'
 import { createFlock, resizeFlock, stepFlock, type Flock } from './flock'
 
 const MIN_WIDTH = 430
