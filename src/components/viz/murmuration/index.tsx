@@ -1,5 +1,7 @@
 import { Script } from 'vite-ssr-components/hono'
 
+import { BackgroundCanvas } from '../BackgroundCanvas'
+
 export interface MurmurationProps {
   class?: string
 }
@@ -7,7 +9,7 @@ export interface MurmurationProps {
 export function Murmuration({ class: className }: MurmurationProps) {
   return (
     <>
-      <canvas class={className} data-bg-viz-kind="murmuration" aria-hidden="true" />
+      <BackgroundCanvas kind="murmuration" class={className} />
       <Script src="/src/components/viz/murmuration/mount-hono.ts" />
     </>
   )
