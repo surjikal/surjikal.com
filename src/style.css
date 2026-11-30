@@ -82,7 +82,7 @@ select {
   font: inherit;
 }
 
-.bg-life {
+[data-bg-viz-kind] {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -95,7 +95,7 @@ select {
   transition: opacity 600ms ease;
 }
 
-.bg-life-ready {
+[data-bg-viz-ready='true'] {
   opacity: 1;
 }
 
@@ -238,7 +238,7 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bg-life {
+  [data-bg-viz-kind] {
     transition: none;
   }
 

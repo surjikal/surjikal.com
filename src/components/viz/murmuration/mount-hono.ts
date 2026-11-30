@@ -2,13 +2,13 @@
 
 import { mountMurmuration } from './murmuration'
 
-const canvas = document.querySelector('canvas[data-murmuration]')
+const canvas = document.querySelector('canvas[data-bg-viz-kind="murmuration"]')
 
 if (canvas instanceof HTMLCanvasElement) {
   const dispose = mountMurmuration(canvas, {
     color: getComputedStyle(canvas).color,
     onFirstDraw: () => {
-      canvas.classList.add('bg-life-ready')
+      canvas.dataset['bgVizReady'] = 'true'
     },
   })
 

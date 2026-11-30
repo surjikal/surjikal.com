@@ -6,7 +6,7 @@ import { MUSIC_LINKS, SITE } from '../site'
 export function HomePage() {
   return (
     <>
-      <Murmuration class="bg-life" />
+      <Murmuration />
       <main class="page">
         <div class="hero">
           <div class="surj-wrap">
