@@ -1,11 +1,12 @@
 /// <reference lib="dom" />
 
-import { mountMurmuration } from './components/viz/murmuration'
+import { mountMurmuration } from './components/viz/murmuration/murmuration'
 
 const canvas = document.querySelector('.bg-life')
 
 if (canvas instanceof HTMLCanvasElement) {
   const dispose = mountMurmuration(canvas, {
+    color: getComputedStyle(canvas).color,
     onFirstDraw: () => {
       canvas.classList.add('bg-life-ready')
     },

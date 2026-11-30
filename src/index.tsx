@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { Fragment } from 'hono/jsx'
+import { Murmuration } from './components/viz/murmuration'
 import { renderer } from './renderer'
 import { MUSIC_LINKS, SITE } from './site'
 
@@ -85,7 +86,7 @@ app.use('/', renderer)
 function HomePage() {
   return (
     <>
-      <canvas class="bg-life" aria-hidden="true" />
+      <Murmuration class="bg-life" />
       <main class="page">
         <div class="hero">
           <div class="surj-wrap">

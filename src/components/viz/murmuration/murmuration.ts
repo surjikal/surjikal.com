@@ -11,11 +11,13 @@ const STEP_MS = 45
 const SIMULATION_SPEED = 1.3046
 const IDLE_TIMEOUT_MS = 2000
 const IDLE_FALLBACK_MS = 200
+const DEFAULT_COLOR = 'rgb(242 242 242)'
 const BAYER_THRESHOLDS = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
   (value) => value / 16,
 )
 
 export interface MurmurationOptions {
+  color?: string
   onFirstDraw?: () => void
 }
 
@@ -41,7 +43,6 @@ function render(
   const invHeight = 1 / height
 
   context.clearRect(0, 0, width, height)
-  context.fillStyle = 'rgb(242 242 242)'
 
   for (let i = 0; i < trailLength; i += 1) {
     const value = Math.round((trail[i] ?? 0) * 255) / 255
@@ -108,23 +109,26 @@ function resizeCanvas(
   context: CanvasRenderingContext2D,
   width: number,
   height: number,
+  color: string,
 ): number {
   const cellSize = resolveCellSize(width)
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = Math.floor(width * dpr)
   canvas.height = Math.floor(height * dpr)
   context.setTransform(dpr, 0, 0, dpr, 0, 0)
+  context.fillStyle = color
   return cellSize
 }
 
 function startMurmuration(
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
-  onFirstDraw?: () => void,
+  options: MurmurationOptions,
 ): () => void {
+  const color = options.color ?? DEFAULT_COLOR
   let width = window.innerWidth
   let height = window.innerHeight
-  let cellSize = resizeCanvas(canvas, context, width, height)
+  let cellSize = resizeCanvas(canvas, context, width, height, color)
   let flock = createFlock(
     Math.max(8, Math.ceil(width / cellSize)),
     Math.max(8, Math.ceil(height / cellSize)),
@@ -135,7 +139,7 @@ function startMurmuration(
     render(context, flock, width, height, cellSize)
     if (!hasDrawn) {
       hasDrawn = true
-      onFirstDraw?.()
+      options.onFirstDraw?.()
     }
   }
   const onResize = (): void => {
@@ -144,7 +148,7 @@ function startMurmuration(
       resizeFrame = 0
       width = window.innerWidth
       height = window.innerHeight
-      cellSize = resizeCanvas(canvas, context, width, height)
+      cellSize = resizeCanvas(canvas, context, width, height, color)
       const cols = Math.max(8, Math.ceil(width / cellSize))
       const rows = Math.max(8, Math.ceil(height / cellSize))
       if (cols !== flock.cols || rows !== flock.rows) flock = resizeFlock(flock, cols, rows)
@@ -179,7 +183,7 @@ export function mountMurmuration(
 
   const start = (): void => {
     if (disposed) return
-    stop = startMurmuration(canvas, context, options.onFirstDraw)
+    stop = startMurmuration(canvas, context, options)
   }
 
   const schedule = (): void => {

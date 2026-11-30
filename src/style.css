@@ -88,6 +88,7 @@ select {
   z-index: 0;
   width: 100%;
   height: 100%;
+  color: var(--fg);
   pointer-events: none;
   contain: strict;
   opacity: 0;
