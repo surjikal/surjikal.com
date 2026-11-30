@@ -9,6 +9,7 @@ description: Use when creating branches, managing worktrees, writing commits, op
 
 - **Default to a Pull Request:** Always work on a branch (or worktree), push it, and open a Pull Request. Pushing or triggering builds directly on `main` (including unverified changes) is only allowed when the user explicitly asks for it.
 - **Branch naming:** Always create branches using `<prefix>/<branch_name>` (e.g., `feat/update-design`, `fix/nav-overflow`, `nick/experiment`), where `<prefix>` can be whatever descriptive prefix fits.
+- After opening a Pull Request, check for merge conflicts; if they exist, resolve them against `main` and push.
 - Verify both GitHub Actions CI (`npm run lint`, `npm run typecheck`, `npm run build`) and the Cloudflare Workers Preview deployment before merging to `main`.
 - Merging to `main` triggers Cloudflare Workers Builds to deploy `surj-homepage` to `surjikal.com`.
 - **Worktree cleanup:** When working in a git worktree, delete/clean up the worktree (`git worktree remove <path>` / `git worktree prune`) and remove the merged local branch (`git branch -d <branch>`) after the PR is merged.
