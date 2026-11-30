@@ -2,9 +2,9 @@ import { jsxRenderer } from 'hono/jsx-renderer'
 import { Link, ViteClient } from 'vite-ssr-components/hono'
 import { MUSIC_LINKS, SITE } from './site'
 
-function buildJsonLd(origin: string): string {
+function buildJsonLdHtml(origin: string): { __html: string } {
   const canonical = `${origin}/`
-  return JSON.stringify({
+  const json = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
       {
@@ -44,6 +44,8 @@ function buildJsonLd(origin: string): string {
       },
     ],
   }).replaceAll('<', '\\u003c')
+
+  return { __html: json }
 }
 
 function DocumentMeta({ canonical }: { canonical: string }) {
@@ -86,13 +88,12 @@ function DocumentMeta({ canonical }: { canonical: string }) {
 export const renderer = jsxRenderer(({ children }, c) => {
   const origin = new URL(c.req.url).origin
   const canonical = `${origin}/`
-  const jsonLd = buildJsonLd(origin)
 
   return (
     <html lang="en">
       <head>
         <DocumentMeta canonical={canonical} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={buildJsonLdHtml(origin)} />
         <ViteClient />
         <Link href="/src/style.css" rel="stylesheet" />
       </head>
