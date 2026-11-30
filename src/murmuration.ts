@@ -114,6 +114,32 @@ function createFlock(cols: number, rows: number): Flock {
   return flock
 }
 
+function resizeFlock(prev: Flock, cols: number, rows: number): Flock {
+  const trail = new Float32Array(cols * rows)
+  const copyCols = Math.min(prev.cols, cols)
+  const copyRows = Math.min(prev.rows, rows)
+  for (let y = 0; y < copyRows; y += 1) {
+    const srcOffset = y * prev.cols
+    const dstOffset = y * cols
+    trail.set(prev.trail.subarray(srcOffset, srcOffset + copyCols), dstOffset)
+  }
+  const x = new Float32Array(prev.x.length)
+  const y = new Float32Array(prev.y.length)
+  for (let i = 0; i < prev.x.length; i += 1) {
+    x[i] = (((prev.x[i] ?? 0) % cols) + cols) % cols
+    y[i] = (((prev.y[i] ?? 0) % rows) + rows) % rows
+  }
+  return {
+    cols,
+    rows,
+    x,
+    y,
+    vx: new Float32Array(prev.vx),
+    vy: new Float32Array(prev.vy),
+    trail,
+  }
+}
+
 function render(
   context: CanvasRenderingContext2D,
   flock: Flock,
@@ -188,7 +214,7 @@ function startMurmuration(canvas: HTMLCanvasElement, context: CanvasRenderingCon
     Math.max(8, Math.ceil(width / cellSize)),
     Math.max(8, Math.ceil(height / cellSize)),
   )
-  let resizeTimer = 0
+  let resizeFrame = 0
   const draw = (): void => {
     render(context, flock, width, height, cellSize)
     canvas.classList.add('bg-life-ready')
@@ -203,13 +229,16 @@ function startMurmuration(canvas: HTMLCanvasElement, context: CanvasRenderingCon
     context.setTransform(dpr, 0, 0, dpr, 0, 0)
     const cols = Math.max(8, Math.ceil(width / cellSize))
     const rows = Math.max(8, Math.ceil(height / cellSize))
-    if (cols !== flock.cols || rows !== flock.rows) flock = createFlock(cols, rows)
+    if (cols !== flock.cols || rows !== flock.rows) flock = resizeFlock(flock, cols, rows)
     draw()
   }
   resize()
   window.addEventListener('resize', () => {
-    window.clearTimeout(resizeTimer)
-    resizeTimer = window.setTimeout(resize, 150)
+    if (resizeFrame !== 0) return
+    resizeFrame = window.requestAnimationFrame(() => {
+      resizeFrame = 0
+      resize()
+    })
   })
   startAnimation(() => flock, draw)
 }
