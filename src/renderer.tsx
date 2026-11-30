@@ -1,5 +1,6 @@
 import { jsxRenderer } from 'hono/jsx-renderer'
-import { Link, ViteClient } from 'vite-ssr-components/hono'
+import { Link, Script, ViteClient } from 'vite-ssr-components/hono'
+
 import { MUSIC_LINKS, SITE } from './site'
 
 function buildJsonLdHtml(origin: string): { __html: string } {
@@ -52,7 +53,7 @@ function DocumentMeta({ canonical }: { canonical: string }) {
   return (
     <>
       <meta charset="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <title>{SITE.name}</title>
       <meta name="description" content={SITE.description} />
       <meta name="author" content={SITE.artist} />
@@ -61,6 +62,8 @@ function DocumentMeta({ canonical }: { canonical: string }) {
       <meta name="googlebot" content="index, follow, max-image-preview:large" />
       <meta name="theme-color" content={SITE.themeColor} />
       <link rel="canonical" href={canonical} />
+      <link rel="manifest" href="/site.webmanifest" />
+      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
       <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       <link rel="icon" href="/favicon.ico" sizes="any" />
       <link
@@ -96,6 +99,7 @@ export const renderer = jsxRenderer(({ children }, c) => {
         <script type="application/ld+json" dangerouslySetInnerHTML={buildJsonLdHtml(origin)} />
         <ViteClient />
         <Link href="/src/style.css" rel="stylesheet" />
+        <Script src="/src/client.ts" />
       </head>
       <body>{children}</body>
     </html>

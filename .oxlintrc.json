@@ -12,6 +12,7 @@
   },
   "rules": {
     "typescript/prefer-readonly-parameter-types": "off",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
     "react/react-in-jsx-scope": "off",
     "react/button-has-type": "error",
     "react/jsx-boolean-value": "error",
