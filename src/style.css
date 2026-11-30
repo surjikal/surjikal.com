@@ -82,7 +82,7 @@ select {
   font: inherit;
 }
 
-[data-bg-viz-kind] {
+[data-bg-viz] {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -238,7 +238,7 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-bg-viz-kind] {
+  [data-bg-viz] {
     transition: none;
   }
 

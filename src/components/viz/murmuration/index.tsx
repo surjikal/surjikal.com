@@ -1,13 +1,12 @@
+import type { JSX } from 'hono/jsx'
 import { Script } from 'vite-ssr-components/hono'
 
-import { BackgroundCanvas, type BackgroundCanvasProps } from '../BackgroundCanvas'
-
-export type MurmurationProps = Omit<BackgroundCanvasProps, 'kind'>
+export type MurmurationProps = Omit<JSX.IntrinsicElements['canvas'], 'aria-hidden' | 'id'>
 
 export function Murmuration(props: MurmurationProps) {
   return (
     <>
-      <BackgroundCanvas {...props} kind="murmuration" />
+      <canvas {...props} id="murmuration" data-bg-viz aria-hidden="true" />
       <Script src="/src/components/viz/murmuration/mount-hono.ts" />
     </>
   )

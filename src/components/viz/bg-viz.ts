@@ -54,13 +54,13 @@ function scheduleAfterLoad(win: Window, doc: Document, task: () => void): () => 
 }
 
 export function mountBgViz(
-  kind: string,
+  id: string,
   start: (context: BgVizMountContext) => () => void,
   hot?: HotContext,
 ): () => void {
-  const canvas = document.querySelector(`canvas[data-bg-viz-kind="${kind}"]`)
+  const canvas = document.querySelector(`#${id}`)
   if (!(canvas instanceof HTMLCanvasElement)) {
-    console.error(`Background viz canvas not found: ${kind}`)
+    console.error(`Background viz canvas not found: #${id}`)
     return () => {}
   }
 
