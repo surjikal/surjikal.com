@@ -258,7 +258,7 @@ function initialize(): void {
 }
 
 function schedule(): void {
-  const requestIdle = window.requestIdleCallback as typeof window.requestIdleCallback | undefined
+  const requestIdle: typeof window.requestIdleCallback | undefined = window.requestIdleCallback
   if (requestIdle === undefined) window.setTimeout(initialize, 200)
   else requestIdle.call(window, initialize)
 }
