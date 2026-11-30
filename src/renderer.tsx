@@ -1,5 +1,6 @@
 import { jsxRenderer } from 'hono/jsx-renderer'
 import { Link, Script, ViteClient } from 'vite-ssr-components/hono'
+
 import { MUSIC_LINKS, SITE } from './site'
 
 function buildJsonLd(origin: string): string {
