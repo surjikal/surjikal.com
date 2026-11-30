@@ -63,7 +63,7 @@ jobs:
         run: npx lhci autorun
 
       - name: Upload reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-reports-${{ github.run_id }}
           path: .lighthouseci/
@@ -89,7 +89,7 @@ jobs:
 
       - name: Publish baseline score
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-score
           path: score.json
