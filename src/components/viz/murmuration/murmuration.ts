@@ -62,11 +62,16 @@ function render(
   context.globalAlpha = 1
 }
 
-function startAnimation(getFlock: () => Flock, draw: () => void): () => void {
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+function startAnimation(
+  doc: Document,
+  win: Window,
+  getFlock: () => Flock,
+  draw: () => void,
+): () => void {
+  const motion = win.matchMedia('(prefers-reduced-motion: reduce)')
   let frame = 0
   let lastTime = 0
-  let simulationTime = performance.now()
+  let simulationTime = win.performance.now()
   let accumulator = 0
   const tick = (now: number): void => {
     frame = 0
@@ -83,23 +88,23 @@ function startAnimation(getFlock: () => Flock, draw: () => void): () => void {
       if (steps > 0) draw()
     }
     lastTime = now
-    frame = window.requestAnimationFrame(tick)
+    frame = win.requestAnimationFrame(tick)
   }
   const syncAnimation = (): void => {
-    if (document.hidden || motion.matches) {
-      window.cancelAnimationFrame(frame)
+    if (doc.hidden || motion.matches) {
+      win.cancelAnimationFrame(frame)
       frame = 0
       lastTime = 0
       accumulator = 0
-    } else if (frame === 0) frame = window.requestAnimationFrame(tick)
+    } else if (frame === 0) frame = win.requestAnimationFrame(tick)
   }
-  document.addEventListener('visibilitychange', syncAnimation)
+  doc.addEventListener('visibilitychange', syncAnimation)
   motion.addEventListener('change', syncAnimation)
   syncAnimation()
 
   return () => {
-    window.cancelAnimationFrame(frame)
-    document.removeEventListener('visibilitychange', syncAnimation)
+    win.cancelAnimationFrame(frame)
+    doc.removeEventListener('visibilitychange', syncAnimation)
     motion.removeEventListener('change', syncAnimation)
   }
 }
@@ -107,28 +112,29 @@ function startAnimation(getFlock: () => Flock, draw: () => void): () => void {
 function resizeCanvas(
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
-  width: number,
-  height: number,
+  win: Window,
   color: string,
-): number {
+): { width: number; height: number; cellSize: number } {
+  const width = win.innerWidth
+  const height = win.innerHeight
   const cellSize = resolveCellSize(width)
-  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  const dpr = Math.min(win.devicePixelRatio || 1, 2)
   canvas.width = Math.floor(width * dpr)
   canvas.height = Math.floor(height * dpr)
   context.setTransform(dpr, 0, 0, dpr, 0, 0)
   context.fillStyle = color
-  return cellSize
+  return { width, height, cellSize }
 }
 
 function startMurmuration(
   canvas: HTMLCanvasElement,
   context: CanvasRenderingContext2D,
+  doc: Document,
+  win: Window,
   options: MurmurationOptions,
 ): () => void {
   const color = options.color ?? DEFAULT_COLOR
-  let width = window.innerWidth
-  let height = window.innerHeight
-  let cellSize = resizeCanvas(canvas, context, width, height, color)
+  let { width, height, cellSize } = resizeCanvas(canvas, context, win, color)
   let flock = createFlock(
     Math.max(8, Math.ceil(width / cellSize)),
     Math.max(8, Math.ceil(height / cellSize)),
@@ -144,11 +150,9 @@ function startMurmuration(
   }
   const onResize = (): void => {
     if (resizeFrame !== 0) return
-    resizeFrame = window.requestAnimationFrame(() => {
+    resizeFrame = win.requestAnimationFrame(() => {
       resizeFrame = 0
-      width = window.innerWidth
-      height = window.innerHeight
-      cellSize = resizeCanvas(canvas, context, width, height, color)
+      ;({ width, height, cellSize } = resizeCanvas(canvas, context, win, color))
       const cols = Math.max(8, Math.ceil(width / cellSize))
       const rows = Math.max(8, Math.ceil(height / cellSize))
       if (cols !== flock.cols || rows !== flock.rows) flock = resizeFlock(flock, cols, rows)
@@ -156,12 +160,12 @@ function startMurmuration(
     })
   }
   draw()
-  window.addEventListener('resize', onResize)
-  const stopAnimation = startAnimation(() => flock, draw)
+  win.addEventListener('resize', onResize)
+  const stopAnimation = startAnimation(doc, win, () => flock, draw)
 
   return () => {
-    window.cancelAnimationFrame(resizeFrame)
-    window.removeEventListener('resize', onResize)
+    win.cancelAnimationFrame(resizeFrame)
+    win.removeEventListener('resize', onResize)
     stopAnimation()
   }
 }
@@ -170,6 +174,10 @@ export function mountMurmuration(
   canvas: HTMLCanvasElement,
   options: MurmurationOptions = {},
 ): () => void {
+  const doc = canvas.ownerDocument
+  const win = doc.defaultView
+  if (win === null) return () => {}
+
   const context = canvas.getContext('2d', { alpha: true })
   if (context === null) {
     console.error('Murmuration canvas context unavailable')
@@ -183,27 +191,27 @@ export function mountMurmuration(
 
   const start = (): void => {
     if (disposed) return
-    stop = startMurmuration(canvas, context, options)
+    stop = startMurmuration(canvas, context, doc, win, options)
   }
 
   const schedule = (): void => {
     if (disposed) return
-    const requestIdle = window.requestIdleCallback as typeof window.requestIdleCallback | undefined
+    const requestIdle = win.requestIdleCallback as typeof win.requestIdleCallback | undefined
     if (requestIdle === undefined) {
-      timeoutHandle = window.setTimeout(start, IDLE_FALLBACK_MS)
+      timeoutHandle = win.setTimeout(start, IDLE_FALLBACK_MS)
     } else {
-      idleHandle = requestIdle.call(window, start, { timeout: IDLE_TIMEOUT_MS })
+      idleHandle = requestIdle.call(win, start, { timeout: IDLE_TIMEOUT_MS })
     }
   }
 
-  if (document.readyState === 'complete') schedule()
-  else window.addEventListener('load', schedule, { once: true })
+  if (doc.readyState === 'complete') schedule()
+  else win.addEventListener('load', schedule, { once: true })
 
   return () => {
     disposed = true
-    window.removeEventListener('load', schedule)
-    if (idleHandle !== 0) window.cancelIdleCallback?.(idleHandle)
-    if (timeoutHandle !== 0) window.clearTimeout(timeoutHandle)
+    win.removeEventListener('load', schedule)
+    if (idleHandle !== 0) win.cancelIdleCallback?.(idleHandle)
+    if (timeoutHandle !== 0) win.clearTimeout(timeoutHandle)
     stop?.()
   }
 }
