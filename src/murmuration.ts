@@ -1,9 +1,19 @@
 /// <reference lib="dom" />
 
-const CELL_SIZE = 16
+const MIN_WIDTH = 430
+const REF_WIDTH = 1600
+const MIN_CELL_SIZE = 24
+const REF_CELL_SIZE = 48
+const MAX_CELL_SIZE = 64
 const STEP_MS = 45
 const SPEED = (100 * (Math.exp((3.5 * 100) / 999) - 1)) / (Math.exp(3.5) - 1)
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+function resolveCellSize(width: number): number {
+  const slope = (REF_CELL_SIZE - MIN_CELL_SIZE) / (REF_WIDTH - MIN_WIDTH)
+  const raw = MIN_CELL_SIZE + (width - MIN_WIDTH) * slope
+  return Math.min(MAX_CELL_SIZE, Math.max(MIN_CELL_SIZE, Math.round(raw)))
+}
 
 interface Flock {
   cols: number
@@ -109,22 +119,26 @@ function render(
   flock: Flock,
   width: number,
   height: number,
+  cellSize: number,
 ): void {
+  const subStep = cellSize / 4
+  const dotSize = cellSize / 8
+  const halfDot = dotSize / 2
   context.clearRect(0, 0, width, height)
   context.fillStyle = 'rgb(242 242 242)'
   for (let i = 0; i < flock.trail.length; i += 1) {
     const value = Math.round((flock.trail[i] ?? 0) * 255) / 255
     if (value < 0.05) continue
-    const cellX = (i % flock.cols) * CELL_SIZE
-    const cellY = Math.trunc(i / flock.cols) * CELL_SIZE
+    const cellX = (i % flock.cols) * cellSize
+    const cellY = Math.trunc(i / flock.cols) * cellSize
     for (let sub = 0; sub < 16; sub += 1) {
       if (value <= (BAYER[sub] ?? 0) / 16) continue
-      const dotX = cellX + (sub % 4) * 4
-      const dotY = cellY + Math.trunc(sub / 4) * 4
-      const dx = ((dotX + 1) / width - 0.5) / 0.75
-      const dy = ((dotY + 1) / height - 0.5) / 0.65
+      const dotX = cellX + (sub % 4) * subStep
+      const dotY = cellY + Math.trunc(sub / 4) * subStep
+      const dx = ((dotX + halfDot) / width - 0.5) / 0.75
+      const dy = ((dotY + halfDot) / height - 0.5) / 0.65
       context.globalAlpha = 0.85 * (0.35 + 0.65 * Math.min(1, Math.hypot(dx, dy)))
-      context.fillRect(dotX, dotY, 2, 2)
+      context.fillRect(dotX, dotY, dotSize, dotSize)
     }
   }
   context.globalAlpha = 1
@@ -169,24 +183,26 @@ function startAnimation(getFlock: () => Flock, draw: () => void): void {
 function startMurmuration(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): void {
   let width = window.innerWidth
   let height = window.innerHeight
+  let cellSize = resolveCellSize(width)
   let flock = createFlock(
-    Math.max(8, Math.ceil(width / CELL_SIZE)),
-    Math.max(8, Math.ceil(height / CELL_SIZE)),
+    Math.max(8, Math.ceil(width / cellSize)),
+    Math.max(8, Math.ceil(height / cellSize)),
   )
   let resizeTimer = 0
   const draw = (): void => {
-    render(context, flock, width, height)
+    render(context, flock, width, height, cellSize)
     canvas.classList.add('bg-life-ready')
   }
   const resize = (): void => {
     width = window.innerWidth
     height = window.innerHeight
+    cellSize = resolveCellSize(width)
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     canvas.width = Math.floor(width * dpr)
     canvas.height = Math.floor(height * dpr)
     context.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const cols = Math.max(8, Math.ceil(width / CELL_SIZE))
-    const rows = Math.max(8, Math.ceil(height / CELL_SIZE))
+    const cols = Math.max(8, Math.ceil(width / cellSize))
+    const rows = Math.max(8, Math.ceil(height / cellSize))
     if (cols !== flock.cols || rows !== flock.rows) flock = createFlock(cols, rows)
     draw()
   }
