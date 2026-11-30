@@ -1,8 +1,9 @@
-export interface BackgroundCanvasProps {
+import type { JSX } from 'hono/jsx'
+
+export type BackgroundCanvasProps = Omit<JSX.IntrinsicElements['canvas'], 'aria-hidden'> & {
   kind: string
-  class?: string | undefined
 }
 
-export function BackgroundCanvas({ kind, class: className }: BackgroundCanvasProps) {
-  return <canvas class={className} data-bg-viz-kind={kind} aria-hidden="true" />
+export function BackgroundCanvas({ kind, ...props }: BackgroundCanvasProps) {
+  return <canvas {...props} data-bg-viz-kind={kind} aria-hidden="true" />
 }

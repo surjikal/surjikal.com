@@ -1,15 +1,13 @@
 import { Script } from 'vite-ssr-components/hono'
 
-import { BackgroundCanvas } from '../BackgroundCanvas'
+import { BackgroundCanvas, type BackgroundCanvasProps } from '../BackgroundCanvas'
 
-export interface MurmurationProps {
-  class?: string
-}
+export type MurmurationProps = Omit<BackgroundCanvasProps, 'kind'>
 
-export function Murmuration({ class: className }: MurmurationProps) {
+export function Murmuration(props: MurmurationProps) {
   return (
     <>
-      <BackgroundCanvas kind="murmuration" class={className} />
+      <BackgroundCanvas {...props} kind="murmuration" />
       <Script src="/src/components/viz/murmuration/mount-hono.ts" />
     </>
   )
