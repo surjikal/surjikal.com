@@ -61,7 +61,7 @@ jobs:
         run: npm ci
 
       - name: Cache TypeScript build info
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: node_modules/.cache/tsc/tsbuildinfo
           key: tsc-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'tsconfig.json') }}-${{ hashFiles('src/**', 'vite.config.ts', 'worker-configuration.d.ts') }}
