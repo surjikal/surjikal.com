@@ -66,7 +66,7 @@ export function resolveInitialPrefs(): VizPrefs {
     resolution: findId(
       RESOLUTION_PRESETS,
       params.get('res') ?? readStoredString(stored, 'resolution'),
-      'coarse',
+      'auto',
     ),
     speed: clampSpeed(
       Number(params.get('speed') ?? readStoredString(stored, 'speed') ?? SPEED_DEFAULT),

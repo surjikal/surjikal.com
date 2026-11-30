@@ -153,26 +153,74 @@ export const COLOR_SCHEMES: readonly ColorScheme[] = [
   },
 ]
 
-export interface ResolutionPreset {
-  readonly id: '5xl' | '4xl' | '3xl' | '2xl' | 'xl' | 'coarse' | 'medium' | 'fine' | 'ultra'
-  readonly label: string
+export interface ResolutionMetrics {
   readonly cellSize: number
   readonly dotSize: number
 }
 
-export type ResolutionPresetId = ResolutionPreset['id']
+export type ResolutionPresetId =
+  | 'auto'
+  | '5xl'
+  | '4xl'
+  | '3xl'
+  | '2xl'
+  | 'xl'
+  | 'coarse'
+  | 'medium'
+  | 'fine'
+  | 'ultra'
+
+export interface ResolutionPreset {
+  readonly id: ResolutionPresetId
+  readonly label: string
+}
 
 export const RESOLUTION_PRESETS: readonly ResolutionPreset[] = [
-  { id: '5xl', label: 'Res · 5XL', cellSize: 128, dotSize: 16 },
-  { id: '4xl', label: 'Res · 4XL', cellSize: 96, dotSize: 12 },
-  { id: '3xl', label: 'Res · 3XL', cellSize: 64, dotSize: 8 },
-  { id: '2xl', label: 'Res · 2XL', cellSize: 48, dotSize: 6 },
-  { id: 'xl', label: 'Res · XL', cellSize: 32, dotSize: 4 },
-  { id: 'coarse', label: 'Res · Coarse', cellSize: 24, dotSize: 3 },
-  { id: 'medium', label: 'Res · Med', cellSize: 16, dotSize: 2 },
-  { id: 'fine', label: 'Res · Fine', cellSize: 10, dotSize: 1.5 },
-  { id: 'ultra', label: 'Res · Ultra', cellSize: 6, dotSize: 1 },
+  { id: 'auto', label: 'Res · Auto' },
+  { id: '5xl', label: 'Res · 5XL' },
+  { id: '4xl', label: 'Res · 4XL' },
+  { id: '3xl', label: 'Res · 3XL' },
+  { id: '2xl', label: 'Res · 2XL' },
+  { id: 'xl', label: 'Res · XL' },
+  { id: 'coarse', label: 'Res · Coarse' },
+  { id: 'medium', label: 'Res · Med' },
+  { id: 'fine', label: 'Res · Fine' },
+  { id: 'ultra', label: 'Res · Ultra' },
 ]
+
+const FIXED_RESOLUTION_METRICS: Record<Exclude<ResolutionPresetId, 'auto'>, ResolutionMetrics> = {
+  '5xl': { cellSize: 128, dotSize: 16 },
+  '4xl': { cellSize: 96, dotSize: 12 },
+  '3xl': { cellSize: 64, dotSize: 8 },
+  '2xl': { cellSize: 48, dotSize: 6 },
+  xl: { cellSize: 32, dotSize: 4 },
+  coarse: { cellSize: 24, dotSize: 3 },
+  medium: { cellSize: 16, dotSize: 2 },
+  fine: { cellSize: 10, dotSize: 1.5 },
+  ultra: { cellSize: 6, dotSize: 1 },
+}
+
+const AUTO_MIN_WIDTH = 430
+const AUTO_REF_WIDTH = 1600
+const AUTO_MIN_CELL = 24
+const AUTO_REF_CELL = 48
+const AUTO_MAX_CELL = 64
+
+export function resolveResolutionMetrics(
+  id: ResolutionPresetId,
+  cssWidth: number,
+): ResolutionMetrics {
+  if (id !== 'auto') {
+    return FIXED_RESOLUTION_METRICS[id]
+  }
+  const slope = (AUTO_REF_CELL - AUTO_MIN_CELL) / (AUTO_REF_WIDTH - AUTO_MIN_WIDTH)
+  const rawCell = AUTO_MIN_CELL + (cssWidth - AUTO_MIN_WIDTH) * slope
+  const cellSize = Math.min(AUTO_MAX_CELL, Math.max(AUTO_MIN_CELL, Math.round(rawCell)))
+  return {
+    cellSize,
+    dotSize: cellSize / 8,
+  }
+}
 
 export const SPEED_MIN = 0
 export const SPEED_MAX = 999

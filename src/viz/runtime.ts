@@ -19,10 +19,10 @@ import {
 import {
   COLOR_SCHEMES,
   type ColorScheme,
-  RESOLUTION_PRESETS,
-  type ResolutionPreset,
+  type ResolutionMetrics,
   VIZ_MODES,
   type VizModeId,
+  resolveResolutionMetrics,
   speedToMultiplier,
 } from './presets'
 import { type CpuVizEngine, type GridField, type VizEngine, createGridField, wrap } from './types'
@@ -63,25 +63,27 @@ interface ActiveState {
   engine: VizEngine
   gpuProg: CompiledGpuProgram | null
   scheme: ColorScheme
-  resolution: ResolutionPreset
+  resolution: ResolutionMetrics
   vividness: number
   speedMultiplier: number
 }
 
-function lookupPrefs(prefs: VizPrefs): {
+function lookupPrefs(
+  prefs: VizPrefs,
+  cssWidth: number,
+): {
   scheme: ColorScheme
-  resolution: ResolutionPreset
+  resolution: ResolutionMetrics
   vividness: number
   speedMultiplier: number
 } {
   const fallbackScheme = COLOR_SCHEMES[0]
-  const fallbackRes = RESOLUTION_PRESETS[1] ?? RESOLUTION_PRESETS[0]
-  if (!fallbackScheme || !fallbackRes) {
+  if (!fallbackScheme) {
     throw new Error('Missing default visualization presets')
   }
   return {
     scheme: COLOR_SCHEMES.find((c) => c.id === prefs.color) ?? fallbackScheme,
-    resolution: RESOLUTION_PRESETS.find((r) => r.id === prefs.resolution) ?? fallbackRes,
+    resolution: resolveResolutionMetrics(prefs.resolution, cssWidth),
     vividness: prefs.saturation,
     speedMultiplier: speedToMultiplier(prefs.speed),
   }
@@ -184,11 +186,12 @@ function createInitialState(
   cache: Map<string, CompiledGpuProgram>,
   prefs: VizPrefs,
 ): ActiveState {
-  const resolved = lookupPrefs(prefs)
-  const field = createGridField(window.innerWidth, window.innerHeight, resolved.resolution.cellSize)
+  const cssWidth = window.innerWidth
+  const resolved = lookupPrefs(prefs, cssWidth)
+  const field = createGridField(cssWidth, window.innerHeight, resolved.resolution.cellSize)
   const engine = ENGINE_FACTORIES[prefs.mode](field)
   return {
-    cssWidth: window.innerWidth,
+    cssWidth,
     cssHeight: window.innerHeight,
     dpr: Math.min(window.devicePixelRatio || 1, 2),
     field,
@@ -224,10 +227,15 @@ function rebuildActiveGrid(
   renderFrame(pipeline, state, performance.now())
 }
 
-function syncCanvasViewport(canvas: HTMLCanvasElement, state: ActiveState): void {
+function syncCanvasViewport(
+  canvas: HTMLCanvasElement,
+  state: ActiveState,
+  resolution: VizPrefs['resolution'],
+): void {
   state.dpr = Math.min(window.devicePixelRatio || 1, 2)
   state.cssWidth = window.innerWidth
   state.cssHeight = window.innerHeight
+  state.resolution = resolveResolutionMetrics(resolution, state.cssWidth)
   canvas.width = Math.floor(state.cssWidth * state.dpr)
   canvas.height = Math.floor(state.cssHeight * state.dpr)
 }
@@ -253,7 +261,7 @@ export function mountBackgroundViz(canvasSelector = '.bg-life'): VizHandle | nul
     Object.assign(prefs, patch)
     persistPrefs(prefs)
     controls.sync(prefs)
-    Object.assign(state, lookupPrefs(prefs))
+    Object.assign(state, lookupPrefs(prefs, state.cssWidth))
     if (rebuild) rebuildActiveGrid(pipeline, progCache, state, prefs.mode)
     else renderFrame(pipeline, state, performance.now())
   }
@@ -268,7 +276,7 @@ export function mountBackgroundViz(canvasSelector = '.bg-life'): VizHandle | nul
   )
 
   const resize = (): void => {
-    syncCanvasViewport(canvas, state)
+    syncCanvasViewport(canvas, state, prefs.resolution)
     rebuildActiveGrid(pipeline, progCache, state, prefs.mode)
   }
 

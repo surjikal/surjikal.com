@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 
-import { type ColorScheme, type ResolutionPreset, computeVividHsl } from './presets'
+import { type ColorScheme, type ResolutionMetrics, computeVividHsl } from './presets'
 import { DISPLAY_FRAGMENT_SHADER, FULLSCREEN_VERTEX_SHADER } from './shaders'
 import { type GridField, packFieldToRgBytes } from './types'
 
@@ -67,7 +67,7 @@ export interface RenderParams {
   dpr: number
   cols: number
   rows: number
-  resolution: ResolutionPreset
+  resolution: ResolutionMetrics
   scheme: ColorScheme
   vividness: number
   simTime: number
