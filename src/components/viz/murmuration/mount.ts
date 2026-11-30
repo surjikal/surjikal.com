@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 
-import { mountMurmuration } from './components/viz/murmuration/murmuration'
+import { mountMurmuration } from './murmuration'
 
-const canvas = document.querySelector('.bg-life')
+const canvas = document.querySelector('canvas[data-murmuration]')
 
 if (canvas instanceof HTMLCanvasElement) {
   const dispose = mountMurmuration(canvas, {
