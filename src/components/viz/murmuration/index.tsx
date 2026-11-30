@@ -6,7 +6,7 @@ export type MurmurationProps = Omit<JSX.IntrinsicElements['canvas'], 'aria-hidde
 export function Murmuration(props: MurmurationProps) {
   return (
     <>
-      <canvas {...props} id="murmuration" data-bg-viz aria-hidden="true" />
+      <canvas {...props} id="bg-viz" data-bg-viz aria-hidden="true" />
       <Script src="/src/components/viz/murmuration/mount-hono.ts" />
     </>
   )

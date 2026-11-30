@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 
+const BG_VIZ_ID = 'bg-viz'
 const IDLE_TIMEOUT_MS = 2000
 const IDLE_FALLBACK_MS = 200
 
@@ -54,13 +55,12 @@ function scheduleAfterLoad(win: Window, doc: Document, task: () => void): () => 
 }
 
 export function mountBgViz(
-  id: string,
   start: (context: BgVizMountContext) => () => void,
   hot?: HotContext,
 ): () => void {
-  const canvas = document.querySelector(`#${id}`)
+  const canvas = document.querySelector(`#${BG_VIZ_ID}`)
   if (!(canvas instanceof HTMLCanvasElement)) {
-    console.error(`Background viz canvas not found: #${id}`)
+    console.error(`Background viz canvas not found: #${BG_VIZ_ID}`)
     return () => {}
   }
 
