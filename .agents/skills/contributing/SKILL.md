@@ -9,6 +9,7 @@ description: Use when creating branches, writing commits, opening Pull Requests,
 
 - **Never push or trigger builds directly on `main` for unverified changes.**
 - Always work on a feature/fix branch, push it, and open a Pull Request.
+- After opening a Pull Request, check for merge conflicts; if they exist, resolve them against `main` and push.
 - Verify both GitHub Actions CI (`npm run lint`, `npm run typecheck`, `npm run build`) and the Cloudflare Workers Preview deployment before merging to `main`.
 - Merging to `main` triggers Cloudflare Workers Builds to deploy `surj-homepage` to `surjikal.com`.
 
