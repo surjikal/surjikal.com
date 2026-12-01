@@ -1,5 +1,7 @@
 # [surjikal.com](https://surjikal.com)
 
+<img width="1832" height="1731" alt="image" src="https://github.com/user-attachments/assets/8b75f9fb-268b-45f9-8838-f479e87dbffe" />
+
 ## Development
 
 ```bash
